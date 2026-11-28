@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type p5 from "p5";
 import ProjectMediaButton from "./ProjectMediaButton";
+import { saveCanvasPng } from "./saveCanvasPng";
 
 // ml5 is loaded from CDN — it doesn't have a clean ESM build
 declare global {
@@ -18,33 +19,6 @@ function loadMl5(): Promise<void> {
     s.onerror = () => reject(new Error("Failed to load ml5"));
     document.head.appendChild(s);
   });
-}
-
-function saveParticleImage(canvas: HTMLCanvasElement) {
-  const data = canvas.toDataURL("image/png").split(",")[1];
-  const bytes = Uint8Array.from(atob(data), (character) => character.charCodeAt(0));
-  const file = new File([bytes], "lets_hug_export.png", { type: "image/png" });
-
-  const download = () => {
-    const url = URL.createObjectURL(file);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = file.name;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
-  };
-
-  const shareData = { files: [file] };
-  if (window.matchMedia("(pointer: coarse)").matches && navigator.canShare?.(shareData)) {
-    // Invoke directly from the tap so Safari keeps the user activation.
-    void navigator.share(shareData).catch((error) => {
-      if (error.name !== "AbortError") download();
-    });
-  } else {
-    download();
-  }
 }
 
 const CONTACT_THRESHOLD = 32;
@@ -376,7 +350,7 @@ export default function LetsHug() {
             context.arc(proj.x, proj.y, radius, 0, 2 * Math.PI);
           }
           context.fill();
-          saveParticleImage(image);
+          saveCanvasPng(image, "lets_hug_export.png");
         };
 
         p.setup = () => {

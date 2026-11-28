@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ProjectMediaButton from "./ProjectMediaButton";
+import { saveCanvasPng } from "./saveCanvasPng";
 
 type Glyph =
   | { id: number; kind: "letter"; char: string; h: number; style: React.CSSProperties }
@@ -47,10 +48,33 @@ function chaosStyle(kind: "letter" | "space" | "newline"): React.CSSProperties {
 export default function MakeChoiceFate() {
   const [glyphs, setGlyphs] = useState<Glyph[]>([]);
   const [focused, setFocused] = useState(false);
+  const [loadedLetters, setLoadedLetters] = useState<Set<string>>(() => new Set());
   const idRef = useRef(0);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const previousText = useRef("");
+  const canExport = glyphs.some((glyph) => glyph.kind === "letter")
+    && glyphs.every((glyph) => glyph.kind !== "letter" || loadedLetters.has(glyph.char));
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+
+    const root = document.documentElement;
+    const update = () => {
+      // iOS pans the visual viewport independently of the document when typing.
+      const offset = viewport.scale === 1 ? viewport.offsetTop : 0;
+      root.style.setProperty("--mcf-viewport-offset", `${offset}px`);
+    };
+    update();
+    viewport.addEventListener("resize", update);
+    viewport.addEventListener("scroll", update);
+    return () => {
+      viewport.removeEventListener("resize", update);
+      viewport.removeEventListener("scroll", update);
+      root.style.removeProperty("--mcf-viewport-offset");
+    };
+  }, []);
 
   const updateComposition = (input: string) => {
     const next = input.toLowerCase().replace(/[^a-z \n]/g, "");
@@ -83,22 +107,41 @@ export default function MakeChoiceFate() {
     ]);
   };
 
-  // Export the canvas composition as a transparent PNG
-  const handleExport = async () => {
-    const canvas = canvasRef.current;
-    if (!canvas || glyphs.length === 0) return;
+  const handleExport = () => {
+    const composition = canvasRef.current;
+    if (!composition || !canExport) return;
 
-    const { default: html2canvas } = await import("html2canvas");
-    const rendered = await html2canvas(canvas, {
-      backgroundColor: null,
-      scale: 2,
-      useCORS: true,
+    const output = document.createElement("canvas");
+    output.width = composition.clientWidth * 2;
+    output.height = composition.clientHeight * 2;
+    const context = output.getContext("2d");
+    if (!context || !output.width || !output.height) return;
+    context.scale(2, 2);
+
+    // Drawing the loaded images in the tap handler preserves iOS share activation.
+    const letters = Array.from(composition.querySelectorAll<HTMLElement>(".mcf-letter"), (element) => ({
+      element,
+      style: window.getComputedStyle(element),
+    })).sort((first, second) => Number(first.style.zIndex) - Number(second.style.zIndex));
+    for (const { element, style } of letters) {
+      const image = element.querySelector("img");
+      if (!image?.complete || !image.naturalWidth) continue;
+      const [originX, originY] = style.transformOrigin.split(" ").map(parseFloat);
+      const transform = new DOMMatrixReadOnly(style.transform);
+      context.save();
+      context.translate(element.offsetLeft + originX, element.offsetTop + originY);
+      context.transform(transform.a, transform.b, transform.c, transform.d, transform.e, transform.f);
+      context.drawImage(image, -originX, -originY, parseFloat(style.width), parseFloat(style.height));
+      context.restore();
+    }
+    saveCanvasPng(output, "make-choice-fate.png");
+  };
+
+  const markLetterLoaded = (letter: string) => {
+    setLoadedLetters((current) => {
+      if (current.has(letter)) return current;
+      return new Set(current).add(letter);
     });
-    const url = rendered.toDataURL("image/png");
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "make-choice-fate.png";
-    link.click();
   };
 
   return (
@@ -130,6 +173,7 @@ export default function MakeChoiceFate() {
                 alt={g.char}
                 style={{ height: `${g.h}px` }}
                 draggable={false}
+                onLoad={() => markLetterLoaded(g.char)}
               />
             </span>
           );
@@ -148,7 +192,11 @@ export default function MakeChoiceFate() {
       <ProjectMediaButton
         icon="download"
         aria-label="Save as PNG"
-        title="Save as PNG"
+        title={canExport ? "Save as PNG" : "Type a letter to save a PNG"}
+        disabled={!canExport}
+        onPointerDown={(event) => {
+          if (focused) event.preventDefault();
+        }}
         onClick={(e) => {
           e.stopPropagation();
           handleExport();
