@@ -58,21 +58,60 @@ export default function MakeChoiceFate() {
 
   useEffect(() => {
     const viewport = window.visualViewport;
-    if (!viewport) return;
+    const input = inputRef.current;
+    const nav = document.querySelector<HTMLElement>(".site-nav");
+    if (!viewport || !input || !nav || !window.matchMedia("(any-pointer: coarse)").matches) return;
 
-    const root = document.documentElement;
-    const update = () => {
-      // iOS pans the visual viewport independently of the document when typing.
-      const offset = viewport.scale === 1 ? viewport.offsetTop : 0;
-      root.style.setProperty("--mcf-viewport-offset", `${offset}px`);
+    let restingHeight = viewport.height;
+    let screenCenter = restingHeight / 2;
+    let navHalfHeight = nav.offsetHeight / 2;
+    let frame = 0;
+    let previousY: number | undefined;
+
+    const resetNav = () => {
+      if (previousY === undefined) return;
+      nav.removeAttribute("data-mcf-keyboard");
+      nav.style.removeProperty("--mcf-nav-document-y");
+      previousY = undefined;
     };
-    update();
-    viewport.addEventListener("resize", update);
-    viewport.addEventListener("scroll", update);
+
+    const trackViewport = () => {
+      frame = 0;
+      const editing = document.activeElement === input;
+      const keyboardOpen = Math.abs(viewport.scale - 1) < 0.01
+        && restingHeight - viewport.height > 100;
+
+      if (keyboardOpen && (editing || previousY !== undefined)) {
+        // Anchor in document coordinates. WebKit can move its fixed layer
+        // separately from the visible viewport during a keyboard scroll.
+        const visibleCenter = Math.min(screenCenter, viewport.height - navHalfHeight - 8);
+        const documentY = viewport.pageTop + visibleCenter;
+        if (documentY !== previousY) {
+          nav.style.setProperty("--mcf-nav-document-y", `${documentY}px`);
+          nav.setAttribute("data-mcf-keyboard", "");
+          previousY = documentY;
+        }
+      } else {
+        resetNav();
+        if (!editing && viewport.scale === 1) restingHeight = viewport.height;
+      }
+
+      if (editing || previousY !== undefined) frame = requestAnimationFrame(trackViewport);
+    };
+
+    const startTracking = () => {
+      if (frame) return;
+      screenCenter = restingHeight / 2;
+      navHalfHeight = nav.offsetHeight / 2;
+      frame = requestAnimationFrame(trackViewport);
+    };
+    input.addEventListener("focus", startTracking);
+    viewport.addEventListener("resize", startTracking);
     return () => {
-      viewport.removeEventListener("resize", update);
-      viewport.removeEventListener("scroll", update);
-      root.style.removeProperty("--mcf-viewport-offset");
+      cancelAnimationFrame(frame);
+      input.removeEventListener("focus", startTracking);
+      viewport.removeEventListener("resize", startTracking);
+      resetNav();
     };
   }, []);
 

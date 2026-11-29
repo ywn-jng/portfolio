@@ -346,7 +346,7 @@ video {
 }
 .mcf-input {
   position: fixed;
-  top: calc(24px + var(--mcf-viewport-offset, 0px));
+  top: 24px;
   left: 50%;
   width: 1px;
   height: 1px;
@@ -793,7 +793,7 @@ body:has(.about-page) {
 .site-nav {
   position: fixed;
   inset: 50% 0 auto;
-  transform: translateY(calc(-50% + var(--mcf-viewport-offset, 0px)));
+  transform: translateY(-50%);
   z-index: 100;
   pointer-events: none;
   display: grid;
@@ -803,6 +803,12 @@ body:has(.about-page) {
   font-size: var(--fs-base);
   line-height: var(--nav-line-height);
   text-transform: lowercase;
+}
+
+.site-nav[data-mcf-keyboard] {
+  position: absolute;
+  top: 0;
+  transform: translate3d(0, calc(var(--mcf-nav-document-y) - 50%), 0);
 }
 
 .site-nav a {
