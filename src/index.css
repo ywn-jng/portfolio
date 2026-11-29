@@ -813,16 +813,37 @@ body:has(.about-page) {
   }
 
   .site-shell {
+    --bottom-safe-area: env(safe-area-inset-bottom, 0px);
+    --bottom-controls-height: calc(32px + 2 * var(--pad));
     position: fixed;
-    inset: 0;
+    inset: 0 0 auto;
+    height: 100dvh;
   }
 
   .site-scroll {
     position: absolute;
-    inset: 0;
-    max-height: var(--keyboard-scroll-height, 100%);
+    inset: 0 0 auto;
+    height: min(100%, var(--keyboard-scroll-height, 100%));
+    padding-bottom: var(--bottom-safe-area);
+    scroll-padding-bottom: calc(var(--bottom-safe-area) + var(--bottom-controls-height));
     overflow: hidden auto;
     overscroll-behavior: none;
+  }
+
+  .site-scroll .project-nav {
+    bottom: var(--bottom-safe-area);
+  }
+
+  .site-scroll .about-categories {
+    bottom: calc(var(--bottom-safe-area) + var(--bottom-controls-height));
+  }
+
+  .site-scroll .about-page {
+    padding-bottom: max(6em, calc(2 * var(--bottom-controls-height) + var(--pad)));
+  }
+
+  .site-scroll .project-media {
+    padding-bottom: max(14vh, calc(var(--bottom-controls-height) + var(--pad)));
   }
 
   body:has(.lightbox) .site-scroll {
