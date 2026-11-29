@@ -805,10 +805,34 @@ body:has(.about-page) {
   text-transform: lowercase;
 }
 
-.site-nav[data-mcf-keyboard] {
-  position: absolute;
-  top: 0;
-  transform: translate3d(0, calc(var(--mcf-nav-document-y) - 50%), 0);
+@media (max-width: 820px), (hover: none) and (pointer: coarse) {
+  html,
+  body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .site-shell {
+    position: fixed;
+    inset: 0;
+  }
+
+  .site-scroll {
+    position: absolute;
+    inset: 0;
+    max-height: var(--keyboard-scroll-height, 100%);
+    overflow: hidden auto;
+    overscroll-behavior: none;
+  }
+
+  body:has(.lightbox) .site-scroll {
+    overflow: hidden;
+  }
+
+  .site-shell > .site-nav {
+    position: absolute;
+    top: 50svh;
+  }
 }
 
 .site-nav a {

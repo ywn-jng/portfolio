@@ -15,7 +15,6 @@ export default function Process() {
 
   useEffect(() => {
     if (project) document.title = `${project.title} — Process`;
-    window.scrollTo(0, 0);
   }, [project]);
 
   const images = project?.process ?? [];

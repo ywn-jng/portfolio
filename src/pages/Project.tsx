@@ -29,7 +29,6 @@ export default function Project() {
 
   useEffect(() => {
     if (project) document.title = `${project.title} — Yewon Jang`;
-    window.scrollTo(0, 0);
   }, [project]);
 
   if (!project) {
