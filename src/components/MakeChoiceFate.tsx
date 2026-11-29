@@ -60,25 +60,44 @@ export default function MakeChoiceFate() {
     const viewport = window.visualViewport;
     const input = inputRef.current;
     const scroll = input?.closest<HTMLElement>(".site-scroll");
-    if (!viewport || !input || !scroll) return;
+    const shell = scroll?.parentElement;
+    if (!viewport || !input || !scroll || !shell) return;
+    const touch = window.matchMedia("(hover: none) and (pointer: coarse)");
 
-    const resetHeight = () => scroll.style.removeProperty("--keyboard-scroll-height");
     const fitContent = () => {
-      if (document.activeElement === input && viewport.scale === 1) {
+      if (shell.hasAttribute("data-keyboard-scroll") && viewport.scale === 1) {
         scroll.style.setProperty("--keyboard-scroll-height", `${viewport.height}px`);
-      } else {
-        resetHeight();
       }
     };
 
-    input.addEventListener("focus", fitContent);
-    input.addEventListener("blur", resetHeight);
+    const enableKeyboardScroll = () => {
+      if (!touch.matches || shell.hasAttribute("data-keyboard-scroll")) return;
+      const top = window.scrollY;
+      shell.setAttribute("data-keyboard-scroll", "");
+      fitContent();
+      scroll.scrollTop = top;
+    };
+
+    const resetKeyboardScroll = () => {
+      shell.removeAttribute("data-keyboard-scroll");
+      scroll.style.removeProperty("--keyboard-scroll-height");
+    };
+
+    const disableKeyboardScroll = () => {
+      if (!shell.hasAttribute("data-keyboard-scroll")) return;
+      const top = scroll.scrollTop;
+      resetKeyboardScroll();
+      window.scrollTo(0, top);
+    };
+
+    input.addEventListener("focus", enableKeyboardScroll);
+    input.addEventListener("blur", disableKeyboardScroll);
     viewport.addEventListener("resize", fitContent);
     return () => {
-      input.removeEventListener("focus", fitContent);
-      input.removeEventListener("blur", resetHeight);
+      input.removeEventListener("focus", enableKeyboardScroll);
+      input.removeEventListener("blur", disableKeyboardScroll);
       viewport.removeEventListener("resize", fitContent);
-      resetHeight();
+      resetKeyboardScroll();
     };
   }, []);
 
