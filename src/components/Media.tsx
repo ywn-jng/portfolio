@@ -72,6 +72,11 @@ export default function Media({
   }
 
   if (item.type === "video") {
+    if (fit === "cover" && item.motionFallback) {
+      // Use the animated artwork as the linked cover, without native player UI.
+      return <img src={item.motionFallback} alt="" loading={priority ? "eager" : "lazy"} />;
+    }
+
     return (
       <AutoplayVideo
         src={item.src}
