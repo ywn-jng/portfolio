@@ -1,8 +1,9 @@
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { projects } from "../data/projects";
 import Media from "../components/Media";
 import ArrowLeft from "../components/ArrowLeft";
+import ProcessGallery from "../components/ProcessGallery";
 
 function MediaBlock({
   item,
@@ -47,6 +48,7 @@ export default function Project() {
   }
 
   const firstVideo = project.media.find((item) => item.type === "video");
+  const processPath = `/${project.slug}/process`;
 
   return (
     <main className="project">
@@ -75,11 +77,18 @@ export default function Project() {
         {/* Columns 2–4 — continuous, full-width media */}
         <section className="project-media">
           {project.media.map((item, i) => (
-            <MediaBlock
-              key={item.src}
-              item={item}
-              priority={i === 0 || item === firstVideo}
-            />
+            <Fragment key={item.src}>
+              <MediaBlock item={item} priority={i === 0 || item === firstVideo} />
+              {item.src === project.inlineProcessAfter && project.process.length > 0 && (
+                <section className="inline-process" aria-label="Process">
+                  <ProcessGallery
+                    images={project.process}
+                    title={project.title}
+                    detailsHref={processPath}
+                  />
+                </section>
+              )}
+            </Fragment>
           ))}
         </section>
       </div>
@@ -97,11 +106,6 @@ export default function Project() {
             </span>
           )
         ))}
-        {project.process.length > 0 && (
-          <Link to={`/${project.slug}/process`} className="project-process-link">
-            Process
-          </Link>
-        )}
       </nav>
     </main>
   );

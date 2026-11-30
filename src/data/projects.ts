@@ -57,6 +57,8 @@ export type Project = {
   media: MediaItem[];
   /** Images from the project's /process/ folder (process gallery) */
   process: MediaItem[];
+  /** Detail media path after which to show the process gallery inline. */
+  inlineProcessAfter?: string;
 };
 
 type ManifestEntry = {
@@ -218,6 +220,11 @@ const INSERTS: Record<string, { afterIndex: number; item: MediaItem }[]> = {
 /** Homepage order. Slugs not listed here are appended alphabetically. */
 const ORDER = ["what-could-you-be", "lets-hug", "makuly", "you-look-the-same", "recreatures", "make-choice-fate"];
 
+// Override the default placement after the first numbered file.
+const INLINE_PROCESS_AFTER: Record<string, number | undefined> = {
+  "you-look-the-same": 1,
+};
+
 function buildProjects(): Project[] {
   const slugs = Object.keys(MANIFEST);
   const ordered = [
@@ -228,6 +235,7 @@ function buildProjects(): Project[] {
   return ordered.flatMap((slug) => {
     const entry = MANIFEST[slug];
     const meta = META[slug];
+    const inlineProcessIndex = INLINE_PROCESS_AFTER[slug] ?? 0;
     if (!entry.homeMedia && !entry.media.length) return [];
 
     const firstImage = entry.media.find(({ type }) => type === "image");
@@ -268,6 +276,10 @@ function buildProjects(): Project[] {
         return out;
       })(),
       process: entry.process ?? [],
+      // Keep the Make Choice Fate typing area directly after its opening video.
+      inlineProcessAfter: slug === "make-choice-fate"
+        ? INSERTS[slug][0].item.src
+        : entry.media[inlineProcessIndex]?.src,
     }];
   });
 }

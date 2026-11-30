@@ -11,11 +11,19 @@
       },
       {
         "type": "image",
-        "src": "/media/lets-hug/02.webp"
+        "src": "/media/lets-hug/02.png"
       },
       {
         "type": "image",
         "src": "/media/lets-hug/03.webp"
+      },
+      {
+        "type": "image",
+        "src": "/media/lets-hug/04.webp"
+      },
+      {
+        "type": "image",
+        "src": "/media/lets-hug/05.webp"
       }
     ],
     "process": [
@@ -30,10 +38,6 @@
       {
         "type": "image",
         "src": "/media/lets-hug/process/03.webp"
-      },
-      {
-        "type": "image",
-        "src": "/media/lets-hug/process/04.png"
       }
     ]
   },
@@ -44,8 +48,8 @@
     },
     "media": [
       {
-        "type": "image",
-        "src": "/media/make-choice-fate/01.webp"
+        "type": "video",
+        "src": "/media/make-choice-fate/01.mp4"
       },
       {
         "type": "image",
@@ -62,6 +66,10 @@
       {
         "type": "image",
         "src": "/media/make-choice-fate/05.webp"
+      },
+      {
+        "type": "image",
+        "src": "/media/make-choice-fate/06.webp"
       }
     ],
     "process": [
