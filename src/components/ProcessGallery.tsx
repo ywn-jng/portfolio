@@ -58,7 +58,7 @@ export default function ProcessGallery({ images, title, detailsHref }: Props) {
     };
 
     // Collect the first-set <img> elements and wait for all to load
-    const firstSetImgs = [...track.querySelectorAll<HTMLImageElement>(".process-item:not([aria-hidden]) img")];
+    const firstSetImgs = [...track.querySelectorAll<HTMLImageElement>(".process-item:not([aria-hidden]) > img")];
 
     if (firstSetImgs.length === 0) { start(); return; }
 
@@ -160,6 +160,7 @@ export default function ProcessGallery({ images, title, detailsHref }: Props) {
                   className="process-item"
                   key={`${set}-${i}`}
                   aria-hidden={set === 1 ? true : undefined}
+                  style={item.type === "video" ? { aspectRatio: item.ratio } : undefined}
                 >
                   {item.type === "video" ? <Media item={item} /> : <img
                     className="zoomable"

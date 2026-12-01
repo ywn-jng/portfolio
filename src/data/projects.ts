@@ -261,6 +261,7 @@ function buildProjects(): Project[] {
           type: "video",
           src: "/media/what-could-you-be/process/09.mp4",
           poster: item.src,
+          motionFallback: "/media/what-could-you-be/process/playback/09.webp",
           alt: "What Could You Be process 09",
           hasAudio: false,
           ratio: 368 / 223,
