@@ -474,10 +474,16 @@ video {
   border-radius: 0;
   background: transparent;
 }
-.process-masonry-image img {
+.process-masonry-tile :is(img, video) {
+  display: block;
   width: 100%;
   height: auto;
   border-radius: 0;
+}
+.process-masonry-tile audio {
+  display: block;
+  width: 100%;
+  height: 40px;
 }
 @media (max-width: 820px) {
   .process-masonry {
@@ -576,7 +582,7 @@ video {
 .process-track--single img {
   object-fit: contain;
 }
-.process-item img {
+.process-item :is(img, video) {
   height: 100%;
   width: auto;
   display: block;

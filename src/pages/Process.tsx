@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { getProject } from "../data/projects";
 import ArrowLeft from "../components/ArrowLeft";
 import { useLightbox } from "../components/Lightbox";
+import Media from "../components/Media";
 
 export default function Process() {
   const { slug } = useParams();
@@ -18,7 +19,7 @@ export default function Process() {
     const gallery = galleryRef.current;
     if (!gallery) return;
 
-    const images = [...gallery.querySelectorAll<HTMLImageElement>("img")];
+    const tiles = [...gallery.querySelectorAll<HTMLElement>(".process-masonry-tile")];
     const layout = () => {
       const style = getComputedStyle(gallery);
       const columns = Number(style.getPropertyValue("--process-columns"));
@@ -26,14 +27,15 @@ export default function Process() {
       const columnWidth = (gallery.clientWidth - gap * (columns - 1)) / columns;
       if (!(columnWidth > 0)) return;
 
-      for (const image of images) {
-        const tile = image.parentElement;
-        if (!tile || !image.naturalWidth || !image.naturalHeight) continue;
-        const ratio = image.naturalWidth / image.naturalHeight;
+      for (const tile of tiles) {
+        const image = tile.querySelector("img");
+        const ratio = image?.naturalHeight ? image.naturalWidth / image.naturalHeight : Number(tile.dataset.ratio);
+        if (!(ratio > 0)) continue;
         const columnsWide = ratio >= 1.35 ? 2 : 1;
         const width = columnWidth * columnsWide + gap * (columnsWide - 1);
+        const audioHeight = tile.querySelector("audio")?.offsetHeight ?? 0;
         tile.style.gridColumnEnd = `span ${columnsWide}`;
-        tile.style.gridRowEnd = `span ${Math.ceil(width / ratio + gap)}`;
+        tile.style.gridRowEnd = `span ${Math.ceil(width / ratio + audioHeight + gap)}`;
       }
     };
 
@@ -94,15 +96,23 @@ export default function Process() {
           {project.process.map((item, index) => {
             const alt = item.alt ?? `${project.title} process ${index + 1}`;
             return (
-              <button
-                className="process-masonry-image zoomable"
-                type="button"
-                key={item.src}
-                onClick={() => open(item.src, alt)}
-                aria-label={`Enlarge ${alt}`}
-              >
-                <img src={item.src} alt={alt} decoding="async" />
-              </button>
+              <div className="process-masonry-tile" data-ratio={item.ratio} key={item.src}>
+                {item.type === "video" ? (
+                  <Media item={item} />
+                ) : (
+                  <button
+                    className="process-masonry-image zoomable"
+                    type="button"
+                    onClick={() => open(item.src, alt)}
+                    aria-label={`Enlarge ${alt}`}
+                  >
+                    <img src={item.src} alt={alt} decoding="async" />
+                  </button>
+                )}
+                {item.processAudio && (
+                  <audio controls preload="none" src={item.processAudio.src} aria-label={item.processAudio.label} />
+                )}
+              </div>
             );
           })}
         </section>

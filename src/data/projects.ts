@@ -24,6 +24,8 @@ export type MediaItem = {
   src: string;
   poster?: string;
   motionFallback?: string;
+  /** Optional standalone recording on the dedicated process page. */
+  processAudio?: { src: string; label: string };
   /** Video without an audio track. */
   hasAudio?: boolean;
   /** Direct viewing link for an embedded film. */
@@ -244,7 +246,28 @@ function buildProjects(): Project[] {
       ? { ...entry.homeMedia, poster: entry.homeMedia.motionFallback ?? firstImage?.src }
       : entry.homeMedia ?? firstImage;
 
-    const process = entry.process ?? [];
+    const process = (entry.process ?? []).map((item): MediaItem => {
+      if (item.src === "/media/what-could-you-be/process/05.webp") {
+        return {
+          ...item,
+          processAudio: {
+            src: "/media/what-could-you-be/process/05-interview.m4a",
+            label: "Process 05 interview recording",
+          },
+        };
+      }
+      if (item.src === "/media/what-could-you-be/process/09.webp") {
+        return {
+          type: "video",
+          src: "/media/what-could-you-be/process/09.mp4",
+          poster: item.src,
+          alt: "What Could You Be process 09",
+          hasAudio: false,
+          ratio: 368 / 223,
+        };
+      }
+      return item;
+    });
     // Keep the Make Choice Fate typing area directly after its opening video.
     const firstProcessAfter = slug === "make-choice-fate"
       ? INSERTS[slug][0].item.src
@@ -277,7 +300,7 @@ function buildProjects(): Project[] {
           if (item.src === "/media/recreatures/02.mp4") {
             return { ...item, hasAudio: false };
           }
-          if (slug === "what-could-you-be" && item.type === "image") {
+          if (slug === "what-could-you-be" && item.type === "image" && !item.src.endsWith("/09.webp")) {
             return { ...item, ratio: 16 / 9 };
           }
           return item;

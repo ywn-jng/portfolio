@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { MediaItem } from "../data/projects";
 import { useLightbox } from "./Lightbox";
+import Media from "./Media";
 
 type Props = {
   images: MediaItem[];
@@ -57,10 +58,7 @@ export default function ProcessGallery({ images, title, detailsHref }: Props) {
     };
 
     // Collect the first-set <img> elements and wait for all to load
-    const allImgs = Array.from(
-      track.querySelectorAll<HTMLImageElement>("img")
-    );
-    const firstSetImgs = allImgs.slice(0, images.length);
+    const firstSetImgs = [...track.querySelectorAll<HTMLImageElement>(".process-item:not([aria-hidden]) img")];
 
     if (firstSetImgs.length === 0) { start(); return; }
 
@@ -163,7 +161,7 @@ export default function ProcessGallery({ images, title, detailsHref }: Props) {
                   key={`${set}-${i}`}
                   aria-hidden={set === 1 ? true : undefined}
                 >
-                  <img
+                  {item.type === "video" ? <Media item={item} /> : <img
                     className="zoomable"
                     src={item.src}
                     alt={
@@ -175,7 +173,7 @@ export default function ProcessGallery({ images, title, detailsHref }: Props) {
                     loading="eager"
                     decoding="async"
                     draggable={false}
-                  />
+                  />}
                 </div>
               ))
             )}
