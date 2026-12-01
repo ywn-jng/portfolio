@@ -146,7 +146,7 @@ const META: Record<string, Meta> = {
     role: "Direction, Edit",
     description: [
       "Growing up in Korea made me internalise the idea that success was defined through limited options. So I brought in ",
-      { text: "Dol-jabi", href: "https://ywn-jng.github.io/visual.essay/doljabi/" },
+      { text: "Dol-jabi", href: "/what-could-you-be/dol-jabi" },
       " as a metaphor, a first-birthday ritual where a baby chooses from symbolic objects that predict their future. Although this tradition appears to be based on individual choice, the possibilities have already been selected by society. My interest in imagining other possible lives started with the concept of the multiverse, which became a framework for exploring how we relate to other people. Amid all these contingencies, I am you and you are me.\n\n",
       { emphasis: "To watch full version (5min), please email me for the link." },
     ],

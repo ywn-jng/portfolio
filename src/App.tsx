@@ -5,6 +5,7 @@ import Home from "./pages/Home";
 import Project from "./pages/Project";
 import Process from "./pages/Process";
 import About from "./pages/About";
+import Doljabi, { doljabiPath } from "./pages/Doljabi";
 
 export default function App() {
   const location = useLocation();
@@ -17,12 +18,13 @@ export default function App() {
 
   return (
     <div className="site-shell">
-      <Header />
+      {location.pathname.replace(/\/$/, "") !== doljabiPath && <Header />}
       <div className="site-scroll" ref={scrollRef}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/work" element={<Navigate to="/" replace />} />
           <Route path="/info" element={<About />} />
+          <Route path={doljabiPath} element={<Doljabi key={location.key} />} />
           <Route path="/:slug/process" element={<Process />} />
           <Route path="/:slug" element={<Project />} />
           <Route path="*" element={<Home />} />
