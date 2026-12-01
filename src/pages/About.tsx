@@ -65,7 +65,7 @@ export default function About() {
             </svg>
           </a>
         ))}
-        <a className="project-process-link" href="/yewon-jang-cv.pdf?v=e9d372cc" download="CV (yewon jang).pdf">Download CV</a>
+        <a className="project-process-link" href="/yewon-jang-cv.pdf?v=e9d372cc" download="CV (yewon jang).pdf">download cv</a>
       </nav>
     </main>
   );

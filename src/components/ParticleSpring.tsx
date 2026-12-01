@@ -20,9 +20,9 @@ const cameraSin = Math.sin(cameraTilt);
 const cameraCos = Math.cos(cameraTilt);
 const springRadius = 0.36;
 const categories = [
-  ["experience", "Work"],
-  ["education", "Study"],
-  ["exhibition", "Exhibit"],
+  ["experience", "work"],
+  ["education", "study"],
+  ["exhibition", "exhibit"],
 ] as const;
 // Vary the spacing and depth, with longer arms that sweep past both edges.
 const labelLayout: { rows: number; turn: number; radius?: number; outside?: boolean }[] = [
