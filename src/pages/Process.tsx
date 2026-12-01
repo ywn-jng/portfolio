@@ -107,24 +107,17 @@ export default function Process() {
       </div>
     );
   });
-  const hasInterviewLayout = project.slug === "what-could-you-be" && tiles.length === 10;
+  const galleryClass = project.slug === "what-could-you-be"
+    ? "process-masonry process-masonry--full-grid"
+    : "process-masonry";
 
   return (
     <main className="process-page">
       <div className="process-head">{heading}</div>
-      {hasInterviewLayout ? (
-        <section className="process-editorial" aria-label={`${project.title} — process images`}>
-          <div className="process-pair">{tiles.slice(0, 4)}</div>
-          <div className="process-interview">
-            {tiles[4]}
-            <div className="process-pair process-interview-studies">{tiles.slice(5, 8)}</div>
-          </div>
-          <div className="process-pair">{tiles.slice(8)}</div>
-        </section>
-      ) : tiles.length ? (
+      {tiles.length ? (
         <section
           ref={galleryRef}
-          className="process-masonry"
+          className={galleryClass}
           aria-label={`${project.title} — process images`}
         >
           {tiles}

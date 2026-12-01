@@ -40,16 +40,21 @@ const objects = [
 ] as const;
 
 function placeObjects() {
-  const shuffled = [...objects];
+  const shuffled: ((typeof objects)[number] | null)[] = [
+    ...objects,
+    ...Array<null>(40 - objects.length).fill(null),
+  ];
   for (let index = shuffled.length - 1; index > 0; index--) {
     const other = Math.floor(Math.random() * (index + 1));
     [shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]];
   }
 
-  return shuffled.map(([id, label]) => {
-    const x = (Math.random() - 0.5) * 16;
-    const y = (Math.random() - 0.5) * 16;
-    const rotation = (Math.random() - 0.5) * 30;
+  return shuffled.map((object) => {
+    if (!object) return null;
+    const [id, label] = object;
+    const x = (Math.random() - 0.5) * 42;
+    const y = (Math.random() - 0.5) * 58;
+    const rotation = (Math.random() - 0.5) * 84;
     return { id, label, transform: `translate(${x}%, ${y}%) rotate(${rotation}deg)` };
   });
 }
@@ -80,24 +85,24 @@ export default function Doljabi() {
           </div>
         </div>
         <div className="doljabi-board">
-          {pieces.map(({ id, label, transform }) => (
+          {pieces.map((piece, slot) => piece ? (
             <button
               type="button"
               className="doljabi-piece"
-              key={id}
-              style={{ transform }}
+              key={piece.id}
+              style={{ transform: piece.transform }}
               onClick={result ? undefined : () => setResult(
-                id === "dildo" ? "you chose the wrong one" : "you chose the right one",
+                piece.id === "dildo" ? "you chose the wrong one" : "you chose the right one",
               )}
             >
               <img
-                className={id === "dildo" ? "doljabi-blink" : undefined}
-                src={`/media/what-could-you-be/dol-jabi/${id}.webp`}
-                alt={label}
+                className={piece.id === "dildo" ? "doljabi-blink" : undefined}
+                src={`/media/what-could-you-be/dol-jabi/${piece.id}.webp?v=2`}
+                alt={piece.label}
                 draggable={false}
               />
             </button>
-          ))}
+          ) : <div key={slot} aria-hidden="true" />)}
         </div>
       </div>
     </main>

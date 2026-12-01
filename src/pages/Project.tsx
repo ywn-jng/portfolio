@@ -67,7 +67,11 @@ export default function Project() {
             <p className="project-desc">
               {typeof project.description === "string" ? project.description : project.description.map((part) => (
                 typeof part === "string" ? part : "href" in part ? (
-                  <a key={part.href} href={part.href} target="_blank" rel="noopener noreferrer">{part.text}</a>
+                  part.href.startsWith("/") ? (
+                    <Link key={part.href} to={part.href}>{part.text}</Link>
+                  ) : (
+                    <a key={part.href} href={part.href} target="_blank" rel="noopener noreferrer">{part.text}</a>
+                  )
                 ) : <em key={part.emphasis}>{part.emphasis}</em>
               ))}
             </p>
