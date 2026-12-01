@@ -25,7 +25,7 @@ export type MediaItem = {
   poster?: string;
   motionFallback?: string;
   /** Optional standalone recording on the dedicated process page. */
-  processAudio?: { src: string; label: string };
+  processAudio?: { src: string; label: string; cover?: string };
   /** Video without an audio track. */
   hasAudio?: boolean;
   /** Direct viewing link for an embedded film. */
@@ -255,6 +255,7 @@ function buildProjects(): Project[] {
           processAudio: {
             src: "/media/what-could-you-be/process/05-interview.m4a",
             label: "Process 05 interview recording",
+            cover: "/media/what-could-you-be/process/interview/transcript.webp",
           },
         };
       }

@@ -18,7 +18,7 @@ export default function App() {
 
   return (
     <div className="site-shell">
-      {location.pathname.replace(/\/$/, "") !== doljabiPath && <Header />}
+      <Header />
       <div className="site-scroll" ref={scrollRef}>
         <Routes>
           <Route path="/" element={<Home />} />

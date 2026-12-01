@@ -84,37 +84,50 @@ export default function Process() {
     </>
   );
 
+  const tiles = project.process.map((item, index) => {
+    const alt = item.alt ?? `${project.title} process ${index + 1}`;
+    const imageSrc = item.processAudio?.cover ?? item.src;
+    return (
+      <div className="process-masonry-tile" data-ratio={item.ratio} key={item.src}>
+        {item.type === "video" ? (
+          <Media item={item} />
+        ) : (
+          <button
+            className="process-masonry-image zoomable"
+            type="button"
+            onClick={() => open(item.src, alt)}
+            aria-label={`Enlarge ${alt}`}
+          >
+            <img src={imageSrc} alt={alt} decoding="async" />
+          </button>
+        )}
+        {item.processAudio && (
+          <audio controls preload="none" src={item.processAudio.src} aria-label={item.processAudio.label} />
+        )}
+      </div>
+    );
+  });
+  const hasInterviewLayout = project.slug === "what-could-you-be" && tiles.length === 10;
+
   return (
     <main className="process-page">
       <div className="process-head">{heading}</div>
-      {project.process.length ? (
+      {hasInterviewLayout ? (
+        <section className="process-editorial" aria-label={`${project.title} — process images`}>
+          <div className="process-pair">{tiles.slice(0, 4)}</div>
+          <div className="process-interview">
+            {tiles[4]}
+            <div className="process-pair process-interview-studies">{tiles.slice(5, 8)}</div>
+          </div>
+          <div className="process-pair">{tiles.slice(8)}</div>
+        </section>
+      ) : tiles.length ? (
         <section
           ref={galleryRef}
           className="process-masonry"
           aria-label={`${project.title} — process images`}
         >
-          {project.process.map((item, index) => {
-            const alt = item.alt ?? `${project.title} process ${index + 1}`;
-            return (
-              <div className="process-masonry-tile" data-ratio={item.ratio} key={item.src}>
-                {item.type === "video" ? (
-                  <Media item={item} />
-                ) : (
-                  <button
-                    className="process-masonry-image zoomable"
-                    type="button"
-                    onClick={() => open(item.src, alt)}
-                    aria-label={`Enlarge ${alt}`}
-                  >
-                    <img src={item.src} alt={alt} decoding="async" />
-                  </button>
-                )}
-                {item.processAudio && (
-                  <audio controls preload="none" src={item.processAudio.src} aria-label={item.processAudio.label} />
-                )}
-              </div>
-            );
-          })}
+          {tiles}
         </section>
       ) : (
         <div className="process-empty">No process images yet.</div>

@@ -1,20 +1,6 @@
 .doljabi {
-  display: flex;
-  flex-direction: column;
   min-height: 100svh;
-  padding: var(--page-start) var(--pad) var(--pad);
-  color: var(--fg);
-  font-size: var(--fs-base);
-  text-align: center;
-}
-
-.doljabi h1 {
-  font: inherit;
-}
-
-.doljabi-result {
-  min-height: 2.5em;
-  padding-top: 0.5em;
+  padding-bottom: calc(4 * var(--row));
 }
 
 .doljabi :is(.doljabi-piece, .doljabi-result button) {
@@ -25,16 +11,17 @@
 }
 
 .doljabi-board {
+  grid-column: 6 / -1;
+  margin-inline-start: var(--project-gutter);
   display: grid;
-  flex: 1;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  grid-auto-rows: minmax(clamp(90px, 15svh, 180px), 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: minmax(clamp(86px, 9vw, 152px), auto);
   place-items: center;
 }
 
 .doljabi-piece {
-  width: 72%;
-  height: 72%;
+  width: min(78%, 120px);
+  aspect-ratio: 1;
 }
 
 .doljabi-piece img {
@@ -58,12 +45,8 @@
 
 @media (max-width: 820px) {
   .doljabi-board {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 520px) {
-  .doljabi-board {
+    grid-column: 1 / -1;
+    margin-inline-start: 0;
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
