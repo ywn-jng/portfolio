@@ -79,15 +79,15 @@ export default function Project() {
           {project.media.map((item, i) => (
             <Fragment key={item.src}>
               <MediaBlock item={item} priority={i === 0 || item === firstVideo} />
-              {item.src === project.inlineProcessAfter && project.process.length > 0 && (
-                <section className="inline-process" aria-label="Process">
+              {project.inlineProcess.filter(({ after }) => after === item.src).map(({ images }) => (
+                <section className="inline-process" aria-label="Process" key={item.src}>
                   <ProcessGallery
-                    images={project.process}
+                    images={images}
                     title={project.title}
                     detailsHref={processPath}
                   />
                 </section>
-              )}
+              ))}
             </Fragment>
           ))}
         </section>

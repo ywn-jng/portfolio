@@ -233,6 +233,10 @@
       {
         "type": "image",
         "src": "/media/what-could-you-be/08.webp"
+      },
+      {
+        "type": "image",
+        "src": "/media/what-could-you-be/09.webp"
       }
     ],
     "process": [
@@ -251,6 +255,30 @@
       {
         "type": "image",
         "src": "/media/what-could-you-be/process/04.webp"
+      },
+      {
+        "type": "image",
+        "src": "/media/what-could-you-be/process/05.webp"
+      },
+      {
+        "type": "image",
+        "src": "/media/what-could-you-be/process/06.webp"
+      },
+      {
+        "type": "image",
+        "src": "/media/what-could-you-be/process/07.webp"
+      },
+      {
+        "type": "image",
+        "src": "/media/what-could-you-be/process/08.webp"
+      },
+      {
+        "type": "image",
+        "src": "/media/what-could-you-be/process/09.webp"
+      },
+      {
+        "type": "image",
+        "src": "/media/what-could-you-be/process/10.webp"
       }
     ]
   },

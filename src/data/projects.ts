@@ -57,8 +57,8 @@ export type Project = {
   media: MediaItem[];
   /** Images from the project's /process/ folder (process gallery) */
   process: MediaItem[];
-  /** Detail media path after which to show the process gallery inline. */
-  inlineProcessAfter?: string;
+  /** Process galleries and the detail media paths they follow. */
+  inlineProcess: { after: string; images: MediaItem[] }[];
 };
 
 type ManifestEntry = {
@@ -142,9 +142,10 @@ const META: Record<string, Meta> = {
     year: "2026",
     category: "Moving Image",
     role: "Direction, Edit",
-    description: `Starting this project with the personal interest in multiverse, I end up using it as a framework for asking how imagining other possible lives might change the way we relate to other people, rather than treating it as scientific hypothesis. Growing up in Korea, I often felt that success was presented through surprisingly narrow definitions. I brought Dol-jabi as a metaphor, which is a first-birthday ritual where a baby chooses from symbolic objects that predict their future. Although this tradition appears to be based on individual choice, the possibilities have already been selected by society. What does it do for us to think about possible worlds that might or might not exist?
-
-To watch full version (5min), please email me for the link.`,
+    description: [
+      "Growing up in Korea made me internalise the idea that success was defined through limited options. So I brought in Dol-jabi as a metaphor, a first-birthday ritual where a baby chooses from symbolic objects that predict their future. Although this tradition appears to be based on individual choice, the possibilities have already been selected by society. My interest in imagining other possible lives started with the concept of the multiverse, which became a framework for exploring how we relate to other people. Amid all these contingencies, I am you and you are me.\n\n",
+      { emphasis: "To watch full version (5min), please email me for the link." },
+    ],
   },
   "lets-hug": {
     title: "Let's Hug",
@@ -243,6 +244,22 @@ function buildProjects(): Project[] {
       ? { ...entry.homeMedia, poster: entry.homeMedia.motionFallback ?? firstImage?.src }
       : entry.homeMedia ?? firstImage;
 
+    const process = entry.process ?? [];
+    // Keep the Make Choice Fate typing area directly after its opening video.
+    const firstProcessAfter = slug === "make-choice-fate"
+      ? INSERTS[slug][0].item.src
+      : entry.media[inlineProcessIndex]?.src;
+    const inlineProcess: Project["inlineProcess"] = [];
+    if (firstProcessAfter && process.length) {
+      inlineProcess.push({
+        after: firstProcessAfter,
+        images: slug === "what-could-you-be" ? process.slice(0, 5) : process,
+      });
+    }
+    if (slug === "what-could-you-be" && entry.media[3] && process.length > 5) {
+      inlineProcess.push({ after: entry.media[3].src, images: process.slice(5, 10) });
+    }
+
     const info: InfoRow[] = [];
     if (meta?.role) info.push({ label: "Role", value: meta.role });
 
@@ -275,11 +292,8 @@ function buildProjects(): Project[] {
         });
         return out;
       })(),
-      process: entry.process ?? [],
-      // Keep the Make Choice Fate typing area directly after its opening video.
-      inlineProcessAfter: slug === "make-choice-fate"
-        ? INSERTS[slug][0].item.src
-        : entry.media[inlineProcessIndex]?.src,
+      process,
+      inlineProcess,
     }];
   });
 }
